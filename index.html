@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>차곡 — 내 노래를 차곡차곡.</title>
+  <style>
+    :root {
+      --bg: #050505;
+      --panel: #111111;
+      --panel-2: #171717;
+      --text: #f5f7f8;
+      --muted: #90959b;
+      --line: #262626;
+      --lime: #ccff00;
+      --lime-soft: rgba(204,255,0,.11);
+      --danger: #ff5c5c;
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 82% -8%, rgba(204,255,0,.08), transparent 28%),
+        var(--bg);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        Roboto, "Noto Sans KR", sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    button, input, select { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+
+    .app {
+      width: min(100%, 560px);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top) 18px calc(40px + env(safe-area-inset-bottom));
+      position: relative;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 0 14px;
+      background: linear-gradient(to bottom, rgba(5,5,5,.98) 72%, rgba(5,5,5,0));
+      backdrop-filter: blur(12px);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      position: relative;
+      flex: 0 0 auto;
+    }
+    .brand-card {
+      position: absolute;
+      width: 27px;
+      height: 31px;
+      border-radius: 8px;
+      background: #242424;
+      border: 1px solid #333;
+      left: 7px;
+      top: 4px;
+      transform-origin: bottom center;
+    }
+    .brand-card:nth-child(1) { transform: rotate(-18deg) translateX(-4px); opacity: .62; }
+    .brand-card:nth-child(2) { transform: rotate(-9deg) translateX(-2px); opacity: .78; }
+    .brand-card:nth-child(3) { transform: rotate(0); background: #171717; border-color: #404040; }
+    .brand-note {
+      position: absolute;
+      inset: 9px 9px auto auto;
+      color: var(--lime);
+      font-size: 19px;
+      font-weight: 900;
+      filter: drop-shadow(0 0 7px rgba(204,255,0,.55));
+    }
+    .brand-text { line-height: 1; }
+    .brand-title {
+      font-size: 25px;
+      font-weight: 850;
+      letter-spacing: -1.4px;
+    }
+    .brand-sub {
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      letter-spacing: -.2px;
+    }
+
+    .icon-buttons { display: flex; gap: 8px; }
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #101010;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 19px;
+    }
+    .icon-btn:active { transform: scale(.97); }
+    .icon-btn.primary {
+      background: var(--lime);
+      color: #000;
+      border-color: var(--lime);
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .hero {
+      padding: 22px 0 18px;
+    }
+    .eyebrow {
+      color: var(--lime);
+      font-size: 13px;
+      font-weight: 750;
+      letter-spacing: -.2px;
+      margin-bottom: 8px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(30px, 9vw, 43px);
+      line-height: 1.12;
+      letter-spacing: -2.2px;
+      font-weight: 860;
+    }
+    .hero p {
+      color: var(--muted);
+      margin: 12px 0 0;
+      line-height: 1.65;
+      font-size: 14px;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 8px 0 18px;
+    }
+    .stat {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 15px;
+    }
+    .stat-label {
+      color: var(--muted);
+      font-size: 12px;
+      margin-bottom: 5px;
+    }
+    .stat-value {
+      font-size: 21px;
+      font-weight: 820;
+      letter-spacing: -.8px;
+    }
+    .stat-value .accent { color: var(--lime); }
+
+    .action-card {
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(204,255,0,.24);
+      background:
+        radial-gradient(circle at 90% 10%, rgba(204,255,0,.14), transparent 38%),
+        #10110d;
+      border-radius: 22px;
+      padding: 18px;
+      margin: 0 0 24px;
+    }
+    .action-card h2 {
+      font-size: 18px;
+      margin: 0 0 5px;
+      letter-spacing: -.7px;
+    }
+    .action-card p {
+      margin: 0;
+      color: #a6aa9d;
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 72%;
+    }
+    .dice {
+      position: absolute;
+      right: 18px;
+      top: 20px;
+      font-size: 31px;
+      transform: rotate(8deg);
+    }
+    .action-card button {
+      margin-top: 16px;
+      border: none;
+      background: var(--lime);
+      color: #050505;
+      font-weight: 820;
+      border-radius: 13px;
+      padding: 11px 15px;
+      cursor: pointer;
+    }
+    .action-card button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+    }
+
+    .collection-head {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 6px 0 14px;
+    }
+    .collection-head h2 {
+      margin: 0;
+      font-size: 21px;
+      letter-spacing: -.9px;
+    }
+    .count { color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .collection-tools {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .search-local, .sort-select {
+      width: 100%;
+      height: 43px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 13px;
+      outline: none;
+    }
+    .search-local {
+      padding: 0 13px;
+    }
+    .sort-select {
+      padding: 0 11px;
+      min-width: 112px;
+    }
+    .search-local:focus, .sort-select:focus {
+      border-color: rgba(204,255,0,.55);
+      box-shadow: 0 0 0 3px rgba(204,255,0,.06);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px 12px;
+    }
+    .song-card {
+      min-width: 0;
+      cursor: pointer;
+    }
+    .cover-wrap {
+      position: relative;
+      aspect-ratio: 1/1;
+      border-radius: 17px;
+      overflow: hidden;
+      background: #151515;
+      border: 1px solid #202020;
+      isolation: isolate;
+    }
+    .cover-wrap::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to bottom, transparent 63%, rgba(0,0,0,.26));
+      pointer-events: none;
+    }
+    .cover {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform .22s ease;
+    }
+    .song-card:active .cover { transform: scale(.985); }
+    .manual-cover {
+      width: 100%;
+      height: 100%;
+      display: grid;
+      place-items: center;
+      color: var(--lime);
+      font-size: 46px;
+      background:
+        radial-gradient(circle at 50% 38%, rgba(204,255,0,.12), transparent 25%),
+        #151515;
+    }
+    .song-meta { padding: 10px 2px 0; }
+    .song-title {
+      font-size: 15px;
+      font-weight: 760;
+      letter-spacing: -.45px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-artist {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 54px 16px 68px;
+      border: 1px dashed #292929;
+      border-radius: 22px;
+      background: rgba(255,255,255,.015);
+    }
+    .empty-stack {
+      width: 88px;
+      height: 76px;
+      margin: 0 auto 18px;
+      position: relative;
+    }
+    .empty-stack span {
+      width: 59px;
+      height: 67px;
+      position: absolute;
+      left: 15px;
+      top: 3px;
+      border: 1px solid #383838;
+      border-radius: 14px;
+      background: #171717;
+      transform-origin: bottom center;
+    }
+    .empty-stack span:nth-child(1) { transform: rotate(-14deg); opacity: .55; }
+    .empty-stack span:nth-child(2) { transform: rotate(-7deg); opacity: .75; }
+    .empty-stack span:nth-child(3) { transform: rotate(0); }
+    .empty-stack b {
+      position: absolute;
+      z-index: 2;
+      left: 35px;
+      top: 21px;
+      color: var(--lime);
+      font-size: 28px;
+      filter: drop-shadow(0 0 8px rgba(204,255,0,.45));
+    }
+    .empty h3 { margin: 0; font-size: 18px; letter-spacing: -.6px; }
+    .empty p {
+      color: var(--muted);
+      margin: 9px auto 18px;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+    .cta {
+      border: none;
+      background: var(--lime);
+      color: #000;
+      padding: 12px 17px;
+      border-radius: 14px;
+      font-weight: 820;
+      cursor: pointer;
+    }
+
+    .screen {
+      position: fixed;
+      z-index: 40;
+      inset: 0;
+      background: var(--bg);
+      overflow-y: auto;
+      display: none;
+    }
+    .screen.open { display: block; }
+    .screen-inner {
+      width: min(100%, 560px);
+      margin: 0 auto;
+      min-height: 100%;
+      padding: env(safe-area-inset-top) 18px calc(45px + env(safe-area-inset-bottom));
+    }
+    .screen-head {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 15px 0 14px;
+      background: linear-gradient(to bottom, #050505 80%, rgba(5,5,5,0));
+    }
+    .back {
+      width: 42px;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #111;
+      color: #fff;
+      cursor: pointer;
+      font-size: 20px;
+    }
+    .screen-title { font-size: 20px; font-weight: 800; letter-spacing: -.7px; }
+
+    .search-box {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin: 14px 0 12px;
+    }
+    .search-box input {
+      height: 52px;
+      border: 1px solid #2a2a2a;
+      border-radius: 16px;
+      background: #121212;
+      color: #fff;
+      padding: 0 15px;
+      outline: none;
+      min-width: 0;
+    }
+    .search-box input:focus {
+      border-color: rgba(204,255,0,.6);
+      box-shadow: 0 0 0 3px rgba(204,255,0,.06);
+    }
+    .search-box button {
+      padding: 0 16px;
+      border-radius: 16px;
+      border: none;
+      background: var(--lime);
+      color: #000;
+      font-weight: 820;
+      cursor: pointer;
+    }
+    .hint {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.55;
+      margin-bottom: 18px;
+    }
+
+    .results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .result-row {
+      display: grid;
+      grid-template-columns: 58px minmax(0, 1fr) auto;
+      gap: 11px;
+      align-items: center;
+      padding: 9px;
+      border-radius: 16px;
+      background: #101010;
+      border: 1px solid #202020;
+    }
+    .result-cover {
+      width: 58px;
+      height: 58px;
+      border-radius: 11px;
+      object-fit: cover;
+      background: #1c1c1c;
+    }
+    .result-title {
+      font-weight: 760;
+      font-size: 14px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .result-sub {
+      color: var(--muted);
+      font-size: 11px;
+      margin-top: 4px;
+      line-height: 1.35;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .add-btn {
+      border-radius: 12px;
+      border: 1px solid rgba(204,255,0,.45);
+      background: transparent;
+      color: var(--lime);
+      padding: 9px 10px;
+      font-weight: 760;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .add-btn.added {
+      border-color: #2d2d2d;
+      color: #777;
+      cursor: default;
+    }
+
+    .section-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 23px 0 15px;
+      color: #777;
+      font-size: 11px;
+    }
+    .section-divider::before, .section-divider::after {
+      content: "";
+      height: 1px;
+      background: #222;
+      flex: 1;
+    }
+
+    .manual-form {
+      display: grid;
+      gap: 10px;
+      padding-bottom: 35px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #a3a3a3;
+      margin: 0 0 6px 2px;
+    }
+    .field input {
+      width: 100%;
+      height: 48px;
+      border: 1px solid #292929;
+      border-radius: 14px;
+      background: #111;
+      color: #fff;
+      padding: 0 14px;
+      outline: none;
+    }
+    .manual-submit {
+      height: 50px;
+      border-radius: 15px;
+      border: none;
+      background: #f2f4f5;
+      color: #080808;
+      font-weight: 820;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .loading, .message {
+      padding: 30px 10px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .spinner {
+      width: 23px;
+      height: 23px;
+      margin: 0 auto 10px;
+      border-radius: 50%;
+      border: 2px solid #292929;
+      border-top-color: var(--lime);
+      animation: spin .75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .modal {
+      position: fixed;
+      z-index: 70;
+      inset: 0;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(5px);
+    }
+    .modal.open { display: flex; }
+    .sheet {
+      width: min(100%, 560px);
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0e0e0e;
+      border: 1px solid #292929;
+      border-radius: 28px 28px 0 0;
+      padding: 10px 18px calc(25px + env(safe-area-inset-bottom));
+      animation: up .22s ease-out;
+    }
+    @keyframes up { from { transform: translateY(22px); opacity: 0; } }
+    .handle {
+      width: 38px;
+      height: 4px;
+      border-radius: 10px;
+      background: #444;
+      margin: 3px auto 17px;
+    }
+    .detail-cover {
+      width: 100%;
+      aspect-ratio: 1/1;
+      border-radius: 21px;
+      object-fit: cover;
+      background: #151515;
+      display: block;
+    }
+    .detail-placeholder {
+      width: 100%;
+      aspect-ratio: 1/1;
+      border-radius: 21px;
+      display: grid;
+      place-items: center;
+      color: var(--lime);
+      font-size: 70px;
+      background: #161616;
+    }
+    .detail-title {
+      font-size: 27px;
+      font-weight: 850;
+      letter-spacing: -1.2px;
+      margin-top: 18px;
+    }
+    .detail-artist { color: #b8b8b8; font-size: 15px; margin-top: 6px; }
+    .detail-album { color: #777; font-size: 12px; margin-top: 9px; line-height: 1.5; }
+    .detail-info {
+      margin-top: 20px;
+      padding: 15px;
+      border-radius: 16px;
+      background: #151515;
+      border: 1px solid #222;
+      color: #999;
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .sheet-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 18px;
+    }
+    .sheet-actions button {
+      height: 49px;
+      border-radius: 15px;
+      cursor: pointer;
+      font-weight: 800;
+    }
+    .close-sheet {
+      border: none;
+      background: var(--lime);
+      color: #000;
+    }
+    .delete-song {
+      border: 1px solid #3a2424;
+      background: #181010;
+      color: #ff7373;
+      padding: 0 15px;
+    }
+
+    .random-label {
+      color: var(--lime);
+      font-size: 12px;
+      font-weight: 800;
+      margin: 4px 0 12px;
+    }
+    .reroll {
+      width: 100%;
+      height: 49px;
+      margin-top: 9px;
+      border-radius: 15px;
+      border: 1px solid #303030;
+      color: #eee;
+      background: #171717;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      z-index: 100;
+      left: 50%;
+      bottom: calc(26px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      pointer-events: none;
+      background: #f4f5f6;
+      color: #090909;
+      border-radius: 999px;
+      padding: 11px 16px;
+      font-size: 13px;
+      font-weight: 760;
+      box-shadow: 0 10px 40px rgba(0,0,0,.35);
+      transition: .22s ease;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .provider-note {
+      color: #555;
+      font-size: 10px;
+      line-height: 1.55;
+      padding: 30px 0 0;
+      text-align: center;
+    }
+
+    @media (min-width: 520px) {
+      .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <main class="app" id="mainApp">
+    <header class="topbar">
+      <div class="brand" aria-label="차곡">
+        <div class="brand-mark" aria-hidden="true">
+          <span class="brand-card"></span>
+          <span class="brand-card"></span>
+          <span class="brand-card"></span>
+          <b class="brand-note">♪</b>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">차곡</div>
+          <div class="brand-sub">내 노래를 차곡차곡.</div>
+        </div>
+      </div>
+      <div class="icon-buttons">
+        <button class="icon-btn" id="focusLocalSearch" type="button" aria-label="내 차곡 검색">⌕</button>
+        <button class="icon-btn primary" id="openSearch" type="button" aria-label="새 노래 차곡하기">＋</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="eyebrow">MY SONG ARCHIVE</div>
+      <h1>기억하고 싶은 노래를<br>한 장씩 차곡.</h1>
+      <p>좋아하는 노래, 잘 부르는 노래, 다음에 또 부르고 싶은 노래.<br>필요한 순간 바로 꺼낼 수 있게 모아두세요.</p>
+    </section>
+
+    <section class="stats-row" aria-label="차곡 현황">
+      <article class="stat">
+        <div class="stat-label">내 차곡</div>
+        <div class="stat-value"><span class="accent" id="songCount">0</span>곡</div>
+      </article>
+      <article class="stat">
+        <div class="stat-label">최근 차곡</div>
+        <div class="stat-value" id="recentSong">아직 없음</div>
+      </article>
+    </section>
+
+    <section class="action-card">
+      <div class="dice">🎲</div>
+      <h2>오늘 뭐 부르지?</h2>
+      <p>못 고르겠다면 내 차곡에서 한 곡을 꺼내볼게요.</p>
+      <button type="button" id="randomPick" disabled>한 곡 꺼내기</button>
+    </section>
+
+    <section>
+      <div class="collection-head">
+        <div>
+          <h2>내 차곡</h2>
+          <div class="count" id="collectionCount">0곡이 차곡차곡 쌓였어요.</div>
+        </div>
+      </div>
+
+      <div class="collection-tools">
+        <input class="search-local" id="localSearch" type="search" placeholder="내 차곡에서 검색" aria-label="내 차곡에서 검색" />
+        <select class="sort-select" id="sortSelect" aria-label="정렬">
+          <option value="recent">최근 담은 순</option>
+          <option value="title">제목순</option>
+          <option value="artist">가수순</option>
+        </select>
+      </div>
+
+      <div class="grid" id="songGrid"></div>
+    </section>
+
+    <p class="provider-note">
+      Prototype · 음악 검색은 데모용 공개 검색 소스를 사용합니다.<br>
+      실제 토스 출시 버전에서는 Melon MCP 또는 정식 음악 카탈로그 백엔드로 교체할 수 있도록 분리 설계합니다.
+    </p>
+  </main>
+
+  <!-- 검색 화면 -->
+  <section class="screen" id="searchScreen" aria-label="노래 검색">
+    <div class="screen-inner">
+      <header class="screen-head">
+        <button class="back" id="closeSearch" type="button" aria-label="뒤로">←</button>
+        <div class="screen-title">새로운 곡 차곡하기</div>
+      </header>
+
+      <div class="search-box">
+        <input id="musicQuery" type="search" placeholder="노래 제목 또는 가수" autocomplete="off" />
+        <button id="musicSearchBtn" type="button">검색</button>
+      </div>
+      <div class="hint">
+        예: 버즈 가시, 성시경 희재, 박효신 야생화<br>
+        검색 결과에서 <b style="color:#ccff00">+ 차곡</b>을 누르면 내 카드 컬렉션에 바로 담깁니다.
+      </div>
+
+      <div id="searchStatus"></div>
+      <div class="results" id="searchResults"></div>
+
+      <div class="section-divider">검색이 안 되면 직접 추가</div>
+
+      <div class="manual-form">
+        <div class="field">
+          <label for="manualTitle">노래 제목 *</label>
+          <input id="manualTitle" placeholder="예: 가시" />
+        </div>
+        <div class="field">
+          <label for="manualArtist">가수 *</label>
+          <input id="manualArtist" placeholder="예: 버즈" />
+        </div>
+        <div class="field">
+          <label for="manualAlbum">앨범명</label>
+          <input id="manualAlbum" placeholder="선택 입력" />
+        </div>
+        <div class="field">
+          <label for="manualImage">앨범커버 이미지 URL</label>
+          <input id="manualImage" placeholder="없으면 기본 음악 카드로 표시" />
+        </div>
+        <button class="manual-submit" id="manualAdd" type="button">직접 차곡하기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 곡 상세 모달 -->
+  <div class="modal" id="detailModal" role="dialog" aria-modal="true" aria-label="곡 상세">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div id="detailContent"></div>
+      <div class="sheet-actions">
+        <button class="close-sheet" id="closeDetail" type="button">내 차곡으로 돌아가기</button>
+        <button class="delete-song" id="deleteSong" type="button">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 랜덤 모달 -->
+  <div class="modal" id="randomModal" role="dialog" aria-modal="true" aria-label="오늘의 차곡">
+    <div class="sheet">
+      <div class="handle"></div>
+      <div class="random-label">🎲 오늘의 차곡</div>
+      <div id="randomContent"></div>
+      <button class="reroll" id="reroll" type="button">↻ 다시 꺼내기</button>
+      <div class="sheet-actions" style="grid-template-columns:1fr;">
+        <button class="close-sheet" id="closeRandom" type="button">이 곡 기억해둘게</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "chagok.prototype.v1";
+      let songs = loadSongs();
+      let selectedSongId = null;
+      let lastRandomId = null;
+
+      const $ = (id) => document.getElementById(id);
+
+      const els = {
+        songGrid: $("songGrid"),
+        songCount: $("songCount"),
+        recentSong: $("recentSong"),
+        collectionCount: $("collectionCount"),
+        localSearch: $("localSearch"),
+        sortSelect: $("sortSelect"),
+        randomPick: $("randomPick"),
+        openSearch: $("openSearch"),
+        closeSearch: $("closeSearch"),
+        searchScreen: $("searchScreen"),
+        musicQuery: $("musicQuery"),
+        musicSearchBtn: $("musicSearchBtn"),
+        searchStatus: $("searchStatus"),
+        searchResults: $("searchResults"),
+        manualTitle: $("manualTitle"),
+        manualArtist: $("manualArtist"),
+        manualAlbum: $("manualAlbum"),
+        manualImage: $("manualImage"),
+        manualAdd: $("manualAdd"),
+        detailModal: $("detailModal"),
+        detailContent: $("detailContent"),
+        closeDetail: $("closeDetail"),
+        deleteSong: $("deleteSong"),
+        randomModal: $("randomModal"),
+        randomContent: $("randomContent"),
+        closeRandom: $("closeRandom"),
+        reroll: $("reroll"),
+        toast: $("toast"),
+        focusLocalSearch: $("focusLocalSearch"),
+      };
+
+      function loadSongs() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveSongs() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(songs));
+      }
+
+      function escapeHtml(value = "") {
+        return String(value)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function normalizeArt(url) {
+        if (!url) return "";
+        return url
+          .replace("100x100bb", "600x600bb")
+          .replace("100x100-75", "600x600-75");
+      }
+
+      function songKey(song) {
+        if (song.source && song.sourceId) return `${song.source}:${song.sourceId}`;
+        return `manual:${(song.title || "").trim().toLowerCase()}:${(song.artist || "").trim().toLowerCase()}`;
+      }
+
+      function isSaved(song) {
+        const key = songKey(song);
+        return songs.some((s) => songKey(s) === key);
+      }
+
+      function addSong(song) {
+        if (!song.title?.trim() || !song.artist?.trim()) {
+          showToast("제목과 가수는 꼭 입력해주세요.");
+          return false;
+        }
+        if (isSaved(song)) {
+          showToast("이미 차곡에 있는 노래예요.");
+          return false;
+        }
+        const now = new Date().toISOString();
+        const record = {
+          id: `${song.source || "MANUAL"}:${song.sourceId || cryptoSafeId()}`,
+          source: song.source || "MANUAL",
+          sourceId: song.sourceId || null,
+          title: song.title.trim(),
+          artist: song.artist.trim(),
+          album: (song.album || "").trim(),
+          albumArtUrl: normalizeArt(song.albumArtUrl || ""),
+          releaseDate: song.releaseDate || "",
+          savedAt: now,
+          addSource: song.addSource || (song.source === "ITUNES_DEMO" ? "SEARCH" : "MANUAL"),
+        };
+        songs.unshift(record);
+        saveSongs();
+        render();
+        refreshSearchButtons();
+        showToast("✓ 차곡했어요.");
+        return true;
+      }
+
+      function cryptoSafeId() {
+        if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+        return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      }
+
+      function formatDate(iso) {
+        if (!iso) return "-";
+        const d = new Date(iso);
+        if (Number.isNaN(d.getTime())) return "-";
+        return new Intl.DateTimeFormat("ko-KR", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+        }).format(d);
+      }
+
+      function render() {
+        els.songCount.textContent = songs.length;
+        els.collectionCount.textContent = `${songs.length}곡이 차곡차곡 쌓였어요.`;
+        els.randomPick.disabled = songs.length === 0;
+
+        const recent = [...songs].sort((a,b) => new Date(b.savedAt) - new Date(a.savedAt))[0];
+        els.recentSong.innerHTML = recent
+          ? `<span style="font-size:14px">${escapeHtml(recent.title)}</span>`
+          : `<span style="font-size:14px;color:#777">아직 없음</span>`;
+
+        const query = els.localSearch.value.trim().toLowerCase();
+        let filtered = songs.filter((song) => {
+          const haystack = `${song.title} ${song.artist} ${song.album || ""}`.toLowerCase();
+          return haystack.includes(query);
+        });
+
+        const sort = els.sortSelect.value;
+        filtered.sort((a,b) => {
+          if (sort === "title") return a.title.localeCompare(b.title, "ko");
+          if (sort === "artist") {
+            const c = a.artist.localeCompare(b.artist, "ko");
+            return c || a.title.localeCompare(b.title, "ko");
+          }
+          return new Date(b.savedAt) - new Date(a.savedAt);
+        });
+
+        if (!songs.length) {
+          els.songGrid.innerHTML = `
+            <div class="empty">
+              <div class="empty-stack" aria-hidden="true">
+                <span></span><span></span><span></span><b>♪</b>
+              </div>
+              <h3>아직 차곡한 노래가 없어요.</h3>
+              <p>노래방에서 자주 부르는 곡부터<br>한 장씩 담아보세요.</p>
+              <button class="cta" type="button" data-action="open-search">첫 노래 차곡하기</button>
+            </div>`;
+          return;
+        }
+
+        if (!filtered.length) {
+          els.songGrid.innerHTML = `
+            <div class="empty">
+              <h3>찾는 노래가 없어요.</h3>
+              <p>검색어를 바꾸거나 새로운 노래를 차곡해보세요.</p>
+            </div>`;
+          return;
+        }
+
+        els.songGrid.innerHTML = filtered.map((song) => `
+          <article class="song-card" data-song-id="${escapeHtml(song.id)}" role="button" tabindex="0">
+            <div class="cover-wrap">
+              ${song.albumArtUrl
+                ? `<img class="cover" src="${escapeHtml(song.albumArtUrl)}" alt="${escapeHtml(song.title)} 앨범커버" loading="lazy" />`
+                : `<div class="manual-cover" aria-label="기본 음악 카드">♪</div>`
+              }
+            </div>
+            <div class="song-meta">
+              <div class="song-title">${escapeHtml(song.title)}</div>
+              <div class="song-artist">${escapeHtml(song.artist)}</div>
+            </div>
+          </article>
+        `).join("");
+      }
+
+      function openSearch() {
+        els.searchScreen.classList.add("open");
+        document.body.style.overflow = "hidden";
+        setTimeout(() => els.musicQuery.focus(), 80);
+      }
+
+      function closeSearch() {
+        els.searchScreen.classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      function renderDetail(song) {
+        if (!song) return;
+        selectedSongId = song.id;
+        els.detailContent.innerHTML = `
+          ${song.albumArtUrl
+            ? `<img class="detail-cover" src="${escapeHtml(song.albumArtUrl)}" alt="${escapeHtml(song.title)} 앨범커버" />`
+            : `<div class="detail-placeholder">♪</div>`
+          }
+          <div class="detail-title">${escapeHtml(song.title)}</div>
+          <div class="detail-artist">${escapeHtml(song.artist)}</div>
+          <div class="detail-album">
+            ${song.album ? escapeHtml(song.album) : "앨범 정보 없음"}
+            ${song.releaseDate ? ` · ${escapeHtml(song.releaseDate.slice(0,4))}` : ""}
+          </div>
+          <div class="detail-info">
+            차곡한 날 · ${formatDate(song.savedAt)}<br>
+            추가 방식 · ${song.addSource === "SEARCH" ? "음악 검색" : "직접 추가"}
+          </div>
+        `;
+        els.detailModal.classList.add("open");
+      }
+
+      function closeDetail() {
+        els.detailModal.classList.remove("open");
+        selectedSongId = null;
+      }
+
+      function deleteSelected() {
+        if (!selectedSongId) return;
+        const song = songs.find((s) => s.id === selectedSongId);
+        if (!song) return;
+        if (!confirm(`"${song.title}"을(를) 차곡에서 뺄까요?`)) return;
+        songs = songs.filter((s) => s.id !== selectedSongId);
+        saveSongs();
+        closeDetail();
+        render();
+        refreshSearchButtons();
+        showToast("차곡에서 뺐어요.");
+      }
+
+      function showRandom() {
+        if (!songs.length) return;
+        let candidates = songs;
+        if (songs.length > 1 && lastRandomId) {
+          candidates = songs.filter((s) => s.id !== lastRandomId);
+        }
+        const song = candidates[Math.floor(Math.random() * candidates.length)];
+        lastRandomId = song.id;
+        els.randomContent.innerHTML = `
+          ${song.albumArtUrl
+            ? `<img class="detail-cover" src="${escapeHtml(song.albumArtUrl)}" alt="${escapeHtml(song.title)} 앨범커버" />`
+            : `<div class="detail-placeholder">♪</div>`
+          }
+          <div class="detail-title">${escapeHtml(song.title)}</div>
+          <div class="detail-artist">${escapeHtml(song.artist)}</div>
+          <div class="detail-album">${song.album ? escapeHtml(song.album) : "내 차곡에서 꺼낸 한 곡"}</div>
+        `;
+        els.randomModal.classList.add("open");
+      }
+
+      function closeRandom() {
+        els.randomModal.classList.remove("open");
+      }
+
+      function showToast(text) {
+        els.toast.textContent = text;
+        els.toast.classList.add("show");
+        clearTimeout(showToast.timer);
+        showToast.timer = setTimeout(() => els.toast.classList.remove("show"), 1700);
+      }
+
+      // 데모 검색 Provider: Apple iTunes Search API의 JSONP 콜백 방식.
+      // 실제 출시 시 이 함수만 차곡 Backend → Melon MCP Provider 호출로 교체할 수 있도록 분리.
+      function searchMusicCatalog(query) {
+        return new Promise((resolve, reject) => {
+          const callbackName = `__chagok_jsonp_${Date.now()}_${Math.floor(Math.random()*10000)}`;
+          const script = document.createElement("script");
+          const timeout = setTimeout(() => cleanup(new Error("검색 시간이 초과됐어요.")), 9000);
+
+          function cleanup(error, data) {
+            clearTimeout(timeout);
+            delete window[callbackName];
+            script.remove();
+            error ? reject(error) : resolve(data);
+          }
+
+          window[callbackName] = (payload) => {
+            const rows = Array.isArray(payload?.results) ? payload.results : [];
+            const normalized = rows.map((r) => ({
+              source: "ITUNES_DEMO",
+              sourceId: String(r.trackId || r.collectionId || cryptoSafeId()),
+              title: r.trackName || "",
+              artist: r.artistName || "",
+              album: r.collectionName || "",
+              albumArtUrl: normalizeArt(r.artworkUrl100 || r.artworkUrl60 || ""),
+              releaseDate: r.releaseDate || "",
+              previewUrl: r.previewUrl || "",
+              addSource: "SEARCH",
+            })).filter((r) => r.title && r.artist);
+            cleanup(null, normalized);
+          };
+
+          script.onerror = () => cleanup(new Error("음악 검색에 연결하지 못했어요."));
+          script.src =
+            "https://itunes.apple.com/search" +
+            `?term=${encodeURIComponent(query)}` +
+            "&country=KR&media=music&entity=song&limit=30" +
+            `&callback=${encodeURIComponent(callbackName)}`;
+          document.body.appendChild(script);
+        });
+      }
+
+      async function runMusicSearch() {
+        const query = els.musicQuery.value.trim();
+        if (!query) {
+          showToast("노래 제목이나 가수를 입력해주세요.");
+          return;
+        }
+        els.searchResults.innerHTML = "";
+        els.searchStatus.innerHTML = `<div class="loading"><div class="spinner"></div>노래를 찾고 있어요...</div>`;
+        els.musicSearchBtn.disabled = true;
+
+        try {
+          const results = await searchMusicCatalog(query);
+          els.searchStatus.innerHTML = "";
+          if (!results.length) {
+            els.searchResults.innerHTML = `<div class="message">검색 결과가 없어요.<br>아래에서 직접 추가할 수 있어요.</div>`;
+            return;
+          }
+          els.searchResults.innerHTML = results.map((song, index) => {
+            const saved = isSaved(song);
+            return `
+              <div class="result-row" data-result-index="${index}">
+                ${song.albumArtUrl
+                  ? `<img class="result-cover" src="${escapeHtml(song.albumArtUrl)}" alt="" />`
+                  : `<div class="result-cover manual-cover" style="font-size:25px">♪</div>`
+                }
+                <div style="min-width:0">
+                  <div class="result-title">${escapeHtml(song.title)}</div>
+                  <div class="result-sub">${escapeHtml(song.artist)}${song.album ? ` · ${escapeHtml(song.album)}` : ""}</div>
+                </div>
+                <button class="add-btn ${saved ? "added" : ""}" type="button"
+                  data-add-index="${index}" ${saved ? "disabled" : ""}>
+                  ${saved ? "담김" : "+ 차곡"}
+                </button>
+              </div>`;
+          }).join("");
+          els.searchResults.__results = results;
+        } catch (err) {
+          console.error(err);
+          els.searchStatus.innerHTML = "";
+          els.searchResults.innerHTML = `
+            <div class="message">
+              음악 검색에 연결하지 못했어요.<br>
+              인터넷 연결을 확인하거나 아래에서 직접 추가해주세요.
+            </div>`;
+        } finally {
+          els.musicSearchBtn.disabled = false;
+        }
+      }
+
+      function refreshSearchButtons() {
+        const results = els.searchResults.__results;
+        if (!Array.isArray(results)) return;
+        els.searchResults.querySelectorAll("[data-add-index]").forEach((button) => {
+          const song = results[Number(button.dataset.addIndex)];
+          const saved = song && isSaved(song);
+          button.disabled = !!saved;
+          button.classList.toggle("added", !!saved);
+          button.textContent = saved ? "담김" : "+ 차곡";
+        });
+      }
+
+      function addManualSong() {
+        const title = els.manualTitle.value.trim();
+        const artist = els.manualArtist.value.trim();
+        if (!title || !artist) {
+          showToast("노래 제목과 가수를 입력해주세요.");
+          return;
+        }
+        const added = addSong({
+          source: "MANUAL",
+          sourceId: null,
+          title,
+          artist,
+          album: els.manualAlbum.value.trim(),
+          albumArtUrl: els.manualImage.value.trim(),
+          addSource: "MANUAL",
+        });
+        if (added) {
+          els.manualTitle.value = "";
+          els.manualArtist.value = "";
+          els.manualAlbum.value = "";
+          els.manualImage.value = "";
+        }
+      }
+
+      els.openSearch.addEventListener("click", openSearch);
+      els.closeSearch.addEventListener("click", closeSearch);
+      els.focusLocalSearch.addEventListener("click", () => {
+        els.localSearch.focus();
+        els.localSearch.scrollIntoView({ behavior: "smooth", block: "center" });
+      });
+      els.musicSearchBtn.addEventListener("click", runMusicSearch);
+      els.musicQuery.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") runMusicSearch();
+      });
+      els.manualAdd.addEventListener("click", addManualSong);
+      els.localSearch.addEventListener("input", render);
+      els.sortSelect.addEventListener("change", render);
+      els.randomPick.addEventListener("click", showRandom);
+      els.reroll.addEventListener("click", showRandom);
+      els.closeRandom.addEventListener("click", closeRandom);
+      els.closeDetail.addEventListener("click", closeDetail);
+      els.deleteSong.addEventListener("click", deleteSelected);
+
+      els.songGrid.addEventListener("click", (e) => {
+        const opener = e.target.closest('[data-action="open-search"]');
+        if (opener) return openSearch();
+
+        const card = e.target.closest("[data-song-id]");
+        if (!card) return;
+        const song = songs.find((s) => s.id === card.dataset.songId);
+        if (song) renderDetail(song);
+      });
+      els.songGrid.addEventListener("keydown", (e) => {
+        if (e.key !== "Enter" && e.key !== " ") return;
+        const card = e.target.closest("[data-song-id]");
+        if (!card) return;
+        e.preventDefault();
+        const song = songs.find((s) => s.id === card.dataset.songId);
+        if (song) renderDetail(song);
+      });
+
+      els.searchResults.addEventListener("click", (e) => {
+        const button = e.target.closest("[data-add-index]");
+        if (!button) return;
+        const results = els.searchResults.__results;
+        const song = Array.isArray(results) ? results[Number(button.dataset.addIndex)] : null;
+        if (song) addSong(song);
+      });
+
+      els.detailModal.addEventListener("click", (e) => {
+        if (e.target === els.detailModal) closeDetail();
+      });
+      els.randomModal.addEventListener("click", (e) => {
+        if (e.target === els.randomModal) closeRandom();
+      });
+
+      window.addEventListener("keydown", (e) => {
+        if (e.key !== "Escape") return;
+        if (els.detailModal.classList.contains("open")) closeDetail();
+        else if (els.randomModal.classList.contains("open")) closeRandom();
+        else if (els.searchScreen.classList.contains("open")) closeSearch();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+	"servers": {
+		"앱인토스 개발자센터": {
+			"url": "https://developers-apps-in-toss.toss.im/~gitbook/mcp",
+			"type": "http"
+		}
+	},
+	"inputs": []
+}
